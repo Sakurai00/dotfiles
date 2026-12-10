@@ -1,0 +1,18 @@
+---
+- name: kubectl
+  vars:
+    _mise_config_name: kubectl
+    _mise_tools:
+      kubectl: "1.35.9"
+  block:
+    - name: Install
+      ansible.builtin.import_tasks: "{{ shared_tasks }}/install_mise_tool.yml"
+      tags: [install]
+
+    - name: Configure
+      ansible.builtin.import_tasks: "{{ shared_tasks }}/configure_mise_tool.yml"
+      tags: [link]
+
+- name: kubectl | link
+  ansible.builtin.import_tasks: "{{ shared_tasks }}/apply_filetree.yml"
+  tags: [link]

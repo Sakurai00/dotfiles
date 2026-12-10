@@ -1,10 +1,30 @@
 ---
 - name: git | install
-  ansible.builtin.import_tasks: install.yml
-  tags:
-    - install
+  ansible.builtin.import_tasks: "{{ shared_tasks }}/install_os_packages.yml"
+  vars:
+    _package_manager_packages:
+      apt: [git]
+      dnf: [git]
+      homebrew: [git]
+  tags: [install]
+
+- name: git | create alias directory
+  ansible.builtin.file:
+    path: "{{ home }}/.zsh/conf.d/aliases"
+    state: directory
+  tags: [link]
 
 - name: git | link
-  ansible.builtin.import_tasks: link.yml
-  tags:
-    - link
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/{{ item.src }}"
+    dest: "{{ home }}/{{ item.dest }}"
+    state: link
+    force: true
+  loop:
+    - src: .gitconfig
+      dest: .gitconfig
+    - src: .gitignore
+      dest: .gitignore
+    - src: .zsh/conf.d/aliases/git.zsh
+      dest: .zsh/conf.d/aliases/git.zsh
+  tags: [link]

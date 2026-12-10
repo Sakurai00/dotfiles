@@ -1,0 +1,9 @@
+---
+- name: dig | install
+  ansible.builtin.import_tasks: "{{ shared_tasks }}/install_os_packages.yml"
+  vars:
+    _package_manager_packages:
+      apt: [dnsutils]
+      dnf: [bind-utils]
+      homebrew: [bind]
+  tags: [install]

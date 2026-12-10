@@ -1,8 +1,0 @@
----
-vim_package_manager_packages:
-  apt:
-    - vim
-  dnf:
-    - vim
-  homebrew:
-    - vim

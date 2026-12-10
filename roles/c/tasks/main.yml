@@ -1,6 +1,28 @@
 ---
-
-- name: Install C/C++ packages
-  ansible.builtin.import_tasks: "{{ playbook_dir }}/roles/shared/tasks/install_os_packages.yml"
+- name: c | install
+  ansible.builtin.import_tasks: "{{ shared_tasks }}/install_os_packages.yml"
   vars:
-    _package_manager_packages: "{{ c_package_manager_packages }}"
+    _package_manager_packages:
+      apt: [
+        build-essential,
+        gdb,
+        clang,
+        lldb,
+        cmake,
+        pkg-config,
+      ]
+      dnf: [
+        '@Development tools',
+        gdb,
+        clang,
+        lldb,
+        cmake,
+        pkgconf-pkg-config,
+      ]
+      homebrew: [
+        gdb,
+        llvm,
+        cmake,
+        pkg-config,
+      ]
+  tags: [install]

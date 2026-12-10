@@ -1,11 +1,15 @@
 ---
+- name: node
+  vars:
+    _mise_config_name: node
+    _mise_tools:
+      node: "24"
+      pnpm: "latest"
+  block:
+    - name: Install
+      ansible.builtin.import_tasks: "{{ shared_tasks }}/install_mise_tool.yml"
+      tags: [install]
 
-- name: node | install
-  ansible.builtin.import_tasks: install.yml
-  tags:
-    - install
-
-- name: node | link
-  ansible.builtin.import_tasks: link.yml
-  tags:
-    - link
+    - name: Configure
+      ansible.builtin.import_tasks: "{{ shared_tasks }}/configure_mise_tool.yml"
+      tags: [link]

@@ -1,8 +1,0 @@
----
-git_package_manager_packages:
-  apt:
-    - git
-  dnf:
-    - git
-  homebrew:
-    - git

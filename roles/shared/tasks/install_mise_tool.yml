@@ -1,21 +1,20 @@
 ---
-# Required:
-# - _mise_tool_spec: tool spec passed to `mise where/install` (e.g. "go@latest")
-
-- name: Check if {{ _mise_tool_spec }} is installed via mise
+- name: Check installed mise tools
   ansible.builtin.command:
     argv:
       - "{{ home }}/.local/bin/mise"
       - where
-      - "{{ _mise_tool_spec }}"
-  register: _mise_tool_exists
+      - "{{ item.key }}@{{ item.value }}"
+  loop: "{{ _mise_tools | dict2items }}"
+  register: _mise_installed
   changed_when: false
   failed_when: false
 
-- name: Install {{ _mise_tool_spec }} via mise
-  when: _mise_tool_exists.rc != 0
+- name: Install mise tools
   ansible.builtin.command:
     argv:
       - "{{ home }}/.local/bin/mise"
       - install
-      - "{{ _mise_tool_spec }}"
+      - "{{ item.item.key }}@{{ item.item.value }}"
+  loop: "{{ _mise_installed.results }}"
+  when: item.rc != 0

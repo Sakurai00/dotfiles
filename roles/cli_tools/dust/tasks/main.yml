@@ -1,0 +1,14 @@
+---
+- name: dust
+  vars:
+    _mise_config_name: dust
+    _mise_tools:
+      dust: "latest"
+  block:
+    - name: Install
+      ansible.builtin.import_tasks: "{{ shared_tasks }}/install_mise_tool.yml"
+      tags: [install]
+
+    - name: Configure
+      ansible.builtin.import_tasks: "{{ shared_tasks }}/configure_mise_tool.yml"
+      tags: [link]

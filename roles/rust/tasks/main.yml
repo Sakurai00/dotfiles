@@ -1,10 +1,29 @@
 ---
 - name: rust | install
-  ansible.builtin.import_tasks: install.yml
-  tags:
-    - install
+  tags: [install]
+  block:
+    - name: Check if cargo is installed
+      ansible.builtin.stat:
+        path: "{{ home }}/.cargo/bin/cargo"
+      register: cargo_binary
+
+    - name: Download Rust installer
+      when: not cargo_binary.stat.exists
+      ansible.builtin.get_url:
+        url: https://sh.rustup.rs
+        dest: /tmp/sh.rustup.rs
+        mode: "0755"
+        force: true
+
+    - name: Install Rust
+      when: not cargo_binary.stat.exists
+      ansible.builtin.command:
+        argv:
+          - /tmp/sh.rustup.rs
+          - -y
+      args:
+        creates: "{{ home }}/.cargo/bin/cargo"
 
 - name: rust | link
-  ansible.builtin.import_tasks: link.yml
-  tags:
-    - link
+  ansible.builtin.import_tasks: "{{ shared_tasks }}/apply_filetree.yml"
+  tags: [link]

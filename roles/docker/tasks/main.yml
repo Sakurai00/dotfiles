@@ -1,10 +1,4 @@
 ---
-- name: docker | install
-  ansible.builtin.import_tasks: install.yml
-  tags:
-    - install
-
 - name: docker | link
-  ansible.builtin.import_tasks: link.yml
-  tags:
-    - link
+  ansible.builtin.import_tasks: "{{ shared_tasks }}/apply_filetree.yml"
+  tags: [link]

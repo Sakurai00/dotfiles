@@ -1,0 +1,9 @@
+---
+- name: iperf3 | install
+  ansible.builtin.import_tasks: "{{ shared_tasks }}/install_os_packages.yml"
+  vars:
+    _package_manager_packages:
+      apt: [iperf3]
+      dnf: [iperf3]
+      homebrew: [iperf3]
+  tags: [install]

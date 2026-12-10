@@ -1,11 +1,22 @@
 ---
-
 - name: tmux | install
-  ansible.builtin.import_tasks: install.yml
-  tags:
-    - install
+  tags: [install]
+  block:
+    - name: Install tmux packages
+      ansible.builtin.import_tasks: "{{ shared_tasks }}/install_os_packages.yml"
+      vars:
+        _package_manager_packages:
+          apt: [tmux]
+          dnf: [tmux]
+          homebrew: [tmux]
+
+    - name: Clone tpm
+      ansible.builtin.git:
+        repo: https://github.com/tmux-plugins/tpm
+        dest: "{{ home }}/.tmux/plugins/tpm"
+        version: master
+        update: false
 
 - name: tmux | link
-  ansible.builtin.import_tasks: link.yml
-  tags:
-    - link
+  ansible.builtin.import_tasks: "{{ shared_tasks }}/apply_filetree.yml"
+  tags: [link]

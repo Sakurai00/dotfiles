@@ -1,0 +1,13 @@
+---
+- name: fd | install
+  ansible.builtin.import_tasks: "{{ shared_tasks }}/install_os_packages.yml"
+  vars:
+    _package_manager_packages:
+      apt: [fd-find]
+      dnf: [fd-find]
+      homebrew: [fd]
+  tags: [install]
+
+- name: fd | link
+  ansible.builtin.import_tasks: "{{ shared_tasks }}/apply_filetree.yml"
+  tags: [link]

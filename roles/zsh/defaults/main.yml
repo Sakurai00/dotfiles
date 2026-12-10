@@ -1,8 +1,0 @@
----
-zsh_package_manager_packages:
-  apt:
-    - zsh
-  dnf:
-    - zsh
-  homebrew:
-    - zsh
