@@ -1,11 +1,3 @@
-# fzf installation root search
-# ---------------------------
-# Keep PATH setup only for the Linux git-clone install. Shell integration
-# itself is sourced from the fzf binary below.
-if [[ -d "$HOME/.fzf/bin" ]]; then
-    path=("$HOME/.fzf/bin" $path)
-fi
-
 # Modern Initialization (fzf >= 0.48.0)
 if type fzf > /dev/null 2>&1; then
     source <(fzf --zsh)
@@ -22,7 +14,7 @@ if type rg > /dev/null 2>&1; then
 '
 else
     export FZF_DEFAULT_COMMAND='
-        find * -type f
+        find -L . -path "./.git" -prune -o -type f -print | sed "s#^\./##"
 '
 fi
 
@@ -54,6 +46,11 @@ export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
 if type bat > /dev/null 2>&1; then
     export FZF_CTRL_T_OPTS="
         --preview 'bat --style=numbers --color=always {}'
+        --preview-window=right,70%,wrap
+"
+elif type batcat > /dev/null 2>&1; then
+    export FZF_CTRL_T_OPTS="
+        --preview 'batcat --style=numbers --color=always {}'
         --preview-window=right,70%,wrap
 "
 else

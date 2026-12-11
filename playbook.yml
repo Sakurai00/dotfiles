@@ -1,117 +1,32 @@
 ---
 - name: dotfiles
   hosts: all
+  vars:
+    home: "{{ lookup('ansible.builtin.env', 'HOME') }}"
+    shared_tasks: "{{ playbook_dir }}/roles/shared/tasks"
+    profiles:
+      shell: [git, zsh, tmux, vim, fzf, eza, bat, zoxide]
+      dev: [git, zsh, tmux, vim, fzf, eza, bat, zoxide, gh, ghq, ripgrep, fd, delta, dust, just]
+      k8s: [kubectl, helm, argocd]
+      diagnostics: [dig, mtr, lsof, btop, iperf3]
+      ai: [codex]
+    default_profile: "{{ '' if role is defined else 'shell' }}"
+    profile_names: "{{ (profile | default(default_profile)).split(',') | reject('equalto', '') | list }}"
+    profile_roles: "{{ profile_names | map('extract', profiles) | flatten }}"
+    extra_roles: "{{ (role | default('')).split(',') | reject('equalto', '') | list }}"
+    selected_roles: "{{ (profile_roles + extra_roles) | unique | list }}"
+  tasks:
+    - name: Profile を確認する
+      ansible.builtin.assert:
+        that: item in profiles
+        fail_msg: "Unknown profile: {{ item }}"
+      loop: "{{ profile_names }}"
+      tags: [always]
 
-  roles:
-    - role: common
-      tags:
-        - common
-        - minimum
-
-    - role: git
-      tags:
-        - git
-        - minimum
-        - install
-        - link
-
-    - role: cli_tools
-      tags:
-        - cli_tools
-        - extra
-
-    - role: docker
-      tags:
-        - docker
-        - extra
-        - install
-        - link
-
-    - role: zsh
-      tags:
-        - zsh
-        - minimum
-        - install
-        - link
-
-    - role: fzf
-      tags:
-        - fzf
-        - normal
-        - install
-        - link
-
-    - role: tmux
-      tags:
-        - tmux
-        - minimum
-        - install
-        - link
-
-    - role: vim
-      tags:
-        - vim
-        - minimum
-        - install
-        - link
-
-    - role: neovim
-      tags:
-        - neovim
-        - normal
-        - install
-        - link
-
-    - role: c
-      tags:
-        - c
-        - extra
-
-    - role: rust
-      tags:
-        - rust
-        - extra
-        - install
-        - link
-
-    - role: mise
-      tags:
-        - mise
-        - normal
-        - install
-        - link
-
-
-    - role: uv
-      tags:
-        - python
-        - extra
-        - install
-        - link
-
-    - role: go
-      tags:
-        - go
-        - extra
-        - install
-        - link
-
-    - role: node
-      tags:
-        - node
-        - extra
-        - install
-        - link
-
-    - role: just
-      tags:
-        - just
-        - extra
-        - install
-        - link
-
-    - role: codex
-      tags:
-        - codex
-        - extra
-        - install
+    - name: 選択した Role を実行する
+      ansible.builtin.include_role:
+        name: "{{ selected_role }}"
+      loop: "{{ selected_roles }}"
+      loop_control:
+        loop_var: selected_role
+      tags: [always]

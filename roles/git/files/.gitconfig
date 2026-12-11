@@ -63,23 +63,15 @@
 	# branch-clean = !git branch --merged | egrep -v '\*|master|main' | xargs git branch -d ; git fetch --prune
 	# alias = !git config --get-regexp 'alias\.' | sed 's/alias\.\([^ ]*\) \(.*\)/\1\t => \2/' | sort
 
-# [delta]
-#     line-numbers = true
-# 	side-by-side = true
-# 	diff-so-fancy=true
-
 # https://blog.gitbutler.com/how-git-core-devs-configure-git/
 
 [gpg]
 	format = ssh
-[credential "https://github.com"]
-	helper =
-	helper = !/usr/bin/gh auth git-credential
-[credential "https://gist.github.com"]
-	helper =
-	helper = !/usr/bin/gh auth git-credential
-
 [include]
-	path = .gitconfig.local
+	path = ~/.config/git/gh.conf
+[include]
+	path = ~/.config/git/delta.conf
+[include]
+	path = ~/.config/git/local.conf
 [ghq]
 	root = ~/projects

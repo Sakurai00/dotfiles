@@ -1,11 +1,13 @@
 ---
-
 - name: neovim | install
-  ansible.builtin.import_tasks: install.yml
-  tags:
-    - install
+  ansible.builtin.import_tasks: "{{ shared_tasks }}/install_os_packages.yml"
+  vars:
+    _package_manager_packages:
+      apt: [neovim]
+      dnf: [neovim]
+      homebrew: [neovim]
+  tags: [install]
 
 - name: neovim | link
-  ansible.builtin.import_tasks: link.yml
-  tags:
-    - link
+  ansible.builtin.import_tasks: "{{ shared_tasks }}/apply_filetree.yml"
+  tags: [link]

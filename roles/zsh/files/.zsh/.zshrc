@@ -1,12 +1,11 @@
 # ====== Load conf.d ======
-for file in ${ZDOTDIR}/conf.d/*.zsh(N); do
+for file in ${ZDOTDIR}/conf.d/*.zsh(N) ${ZDOTDIR}/conf.d/aliases/*.zsh(N) ${ZDOTDIR}/conf.d/functions/*.zsh(N); do
   source "$file"
 done
 # ====== ====== ======
 
 
 autoload -U colors && colors
-eval "$(dircolors -b ~/.zsh/.dircolors)"
 
 
 setopt correct

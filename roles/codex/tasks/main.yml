@@ -1,5 +1,14 @@
 ---
-- name: codex | install
-  ansible.builtin.import_tasks: install.yml
-  tags:
-    - install
+- name: codex
+  vars:
+    _mise_config_name: codex
+    _mise_tools:
+      codex: "latest"
+  block:
+    - name: Install
+      ansible.builtin.import_tasks: "{{ shared_tasks }}/install_mise_tool.yml"
+      tags: [install]
+
+    - name: Configure
+      ansible.builtin.import_tasks: "{{ shared_tasks }}/configure_mise_tool.yml"
+      tags: [link]

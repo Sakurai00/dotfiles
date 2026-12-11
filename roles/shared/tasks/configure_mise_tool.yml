@@ -1,0 +1,15 @@
+---
+- name: Create mise config directory
+  ansible.builtin.file:
+    path: "{{ home }}/.config/mise/conf.d"
+    state: directory
+
+- name: Configure mise tools
+  ansible.builtin.copy:
+    dest: "{{ home }}/.config/mise/conf.d/{{ _mise_config_name }}.toml"
+    content: |
+      [tools]
+      {% for tool, version in _mise_tools.items() %}
+      {{ tool }} = "{{ version }}"
+      {% endfor %}
+    mode: "0644"

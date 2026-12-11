@@ -1,0 +1,9 @@
+---
+- name: ripgrep | install
+  ansible.builtin.import_tasks: "{{ shared_tasks }}/install_os_packages.yml"
+  vars:
+    _package_manager_packages:
+      apt: [ripgrep]
+      dnf: [ripgrep]
+      homebrew: [ripgrep]
+  tags: [install]
