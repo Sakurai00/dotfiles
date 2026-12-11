@@ -7,3 +7,7 @@
       dnf: [gh]
       homebrew: [gh]
   tags: [install]
+
+- name: gh | link
+  ansible.builtin.import_tasks: "{{ shared_tasks }}/apply_filetree.yml"
+  tags: [link]

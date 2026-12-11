@@ -67,12 +67,8 @@
 
 [gpg]
 	format = ssh
-[credential "https://github.com"]
-	helper =
-	helper = !gh auth git-credential
-[credential "https://gist.github.com"]
-	helper =
-	helper = !gh auth git-credential
+[include]
+	path = ~/.config/git/gh.conf
 [include]
 	path = ~/.config/git/delta.conf
 [include]
