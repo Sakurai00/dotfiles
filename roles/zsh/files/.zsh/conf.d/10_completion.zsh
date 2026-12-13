@@ -1,5 +1,7 @@
 # Completion Initialization
 # -----------------------------------------
+typeset -U fpath
+fpath+=(/usr/share/zsh/vendor-completions(N-/) /opt/homebrew/share/zsh/site-functions(N-/))
 autoload -Uz compinit
 if [[ -n ${ZDOTDIR}/.zcompdump(#qN.m-1) ]]; then
     compinit -C
@@ -10,12 +12,14 @@ fi
 
 # Plugin Installation
 # -----------------------------------------
-zinit wait'0' lucid for \
-    blockf atpull'zinit creinstall -q .' zsh-users/zsh-completions \
-    atload"_zsh_autosuggest_start" zsh-users/zsh-autosuggestions
+if (( $+functions[zinit] )); then
+  zinit wait'0' lucid for \
+      blockf atpull'zinit creinstall -q .' zsh-users/zsh-completions \
+      atload"_zsh_autosuggest_start" zsh-users/zsh-autosuggestions
 
-zinit wait'1' lucid as"completion" is-snippet for \
-    https://github.com/alacritty/alacritty/blob/master/extra/completions/_alacritty
+  zinit wait'1' lucid as"completion" is-snippet for \
+      https://github.com/alacritty/alacritty/blob/master/extra/completions/_alacritty
+fi
 
 if type kubectl > /dev/null 2>&1; then
     source <(kubectl completion zsh)
