@@ -1,12 +1,8 @@
 sshls() {
-  awk '
-    tolower($1) == "host" {
-      for (i = 2; i <= NF; i++) {
-        if ($i ~ /^#/) break
-        if ($i !~ /^-/ && $i !~ /[*?!]/ && !seen[$i]++) print $i
-      }
-    }
-  ' "$HOME/.ssh/config"
+  # Expand Include globs without executing zsh glob qualifiers.
+  setopt localoptions nobareglobqual noextendedglob nullglob
+  local -A visited
+  _ssh_read_hosts "$HOME/.ssh/config" | awk '!seen[$0]++'
 }
 
 sshgrep() {
@@ -14,19 +10,28 @@ sshgrep() {
   sshls | grep -i -- "$1"
 }
 
-# Optional pattern -> space-separated users in conf.d/local.zsh.
-typeset -gA SSH_ALT_USERS
-_ssh_targets() {
-  local host pattern users user
-  local -aU targets
-  sshls | while IFS= read -r host; do
-    targets=("$host")
-    for pattern users in "${(@kv)SSH_ALT_USERS}"; do
-      [[ $host =~ $pattern ]] || continue
-      for user in ${=users}; do
-        targets+=("$user@$host")
-      done
-    done
-    print -rl -- "$targets[@]"
-  done
+_ssh_read_hosts() {
+  local file=${1:A} key values item child
+  [[ -z ${visited[$file]} ]] || return 0
+  visited[$file]=1
+
+  while read -r key values || [[ -n $key ]]; do
+    values=${values%%#*}
+    case ${key:l} in
+      host)
+        for item in ${=values}; do
+          [[ $item == -* || $item == *[\*\?\!]* ]] && continue
+          print -r -- "$item"
+        done ;;
+      include)
+        for item in ${=values}; do
+          case $item in
+            /*) ;;
+            '~/'*) item="$HOME/${item#\~/}" ;;
+            *) item="$HOME/.ssh/$item" ;;
+          esac
+          for child in ${~item}; do _ssh_read_hosts "$child"; done
+        done ;;
+    esac
+  done < "$file"
 }

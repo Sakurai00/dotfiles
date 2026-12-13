@@ -36,12 +36,47 @@ flog() {
   [[ -n $row ]] && git show "${row%% *}" --
 }
 
+# ~/.ssh/alt-users: one host glob followed by space-separated login names.
+_ssh_users() {
+  setopt localoptions noextendedglob
+  local host=$1 file=$HOME/.ssh/alt-users pattern names
+  local -aU users
+
+  users=("$(ssh -TG -- "$host" </dev/null | awk '$1 == "user" {print $2}')")
+  [[ -n $users[1] ]] || return 1
+  if [[ -r $file ]]; then
+    while read -r pattern names || [[ -n $pattern ]]; do
+      [[ -n $pattern && $pattern != \#* && $host == ${~pattern} ]] || continue
+      names=${names%%#*}
+      users+=(${=names})
+    done < "$file"
+  fi
+  users[1]+=' (default)'
+  print -rl -- "$users[@]"
+}
+
 fs() {
-  local target
-  target=$(_ssh_targets |
-    fzf +m --prompt='ssh> ' --preview-window='right,50%,wrap' \
+  local query='' result key host users choice
+  while true; do
+    result=$(sshls | fzf +m --prompt='ssh> ' --query="$query" --print-query --expect=ctrl-y \
+      --header='Enter: Connect   Ctrl-Y: Select user' --preview-window='right,50%,wrap' \
       --preview='sh "$HOME/.zsh/ssh-preview" {}') || return
-  [[ -n $target ]] && ssh "$@" -- "$target"
+    {
+      IFS= read -r query
+      read -r key
+      read -r host
+    } <<< "$result" || return 1
+    [[ $key == ctrl-y ]] || break
+
+    users=$(_ssh_users "$host") || return
+    choice=$(fzf +m --prompt="$host > " --header='Enter: Connect   Esc: Back' <<< "$users") || {
+      [[ $? == 130 ]] && continue
+      return 1
+    }
+    [[ $choice == *' (default)' ]] || set -- -l "$choice" "$@"
+    break
+  done
+  ssh "$@" -- "$host"
 }
 
 fghq() {
