@@ -8,6 +8,13 @@
       homebrew: [zsh]
   tags: [install]
 
+- name: zsh | install zinit
+  ansible.builtin.git:
+    repo: https://github.com/zdharma-continuum/zinit.git
+    dest: "{{ home }}/.zinit/bin"
+    update: false
+  tags: [install]
+
 - name: zsh | link
   ansible.builtin.import_tasks: "{{ shared_tasks }}/apply_filetree.yml"
   tags: [link]

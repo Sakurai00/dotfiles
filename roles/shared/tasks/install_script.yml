@@ -1,0 +1,30 @@
+---
+- name: Check installer target
+  ansible.builtin.stat:
+    path: "{{ _installer_creates }}"
+  register: _installer_target
+
+- name: Run installer in a private directory
+  when: not _installer_target.stat.exists and not ansible_check_mode
+  block:
+    - name: Create temporary directory
+      ansible.builtin.tempfile:
+        state: directory
+      register: _installer_tmp
+
+    - name: Download installer
+      ansible.builtin.get_url:
+        url: "{{ _installer_url }}"
+        dest: "{{ _installer_tmp.path }}/install.sh"
+        mode: "0700"
+
+    - name: Run installer
+      ansible.builtin.command:
+        argv: "{{ [_installer_tmp.path ~ '/install.sh'] + (_installer_args | default([])) }}"
+        creates: "{{ _installer_creates }}"
+  always:
+    - name: Clean up installer directory
+      ansible.builtin.file:
+        path: "{{ _installer_tmp.path }}"
+        state: absent
+      when: _installer_tmp.path is defined

@@ -27,22 +27,33 @@ OSパッケージをインストールするRoleは、`tasks/main.yml` にパッ
 
 ## miseツールのインストール
 
-`tasks/main.yml` に設定ファイル名とツールを記載し、共通タスクを呼び出す。
+`meta/main.yml` で `mise` に依存させ、`tasks/main.yml` から `mise_tool.yml` を呼び出す。
+`install` タグでは `mise latest --installed` で指定に合う導入済みの版を探し、未導入のツールだけをインストールする。
+`link` タグでは `~/.config/mise/conf.d/<設定ファイル名>.toml` を生成する。
 
 ```yaml
-- name: eza
+- name: node
+  ansible.builtin.import_tasks: "{{ shared_tasks }}/mise_tool.yml"
   vars:
-    _mise_config_name: eza
+    _mise_config_name: node
     _mise_tools:
-      eza: "latest"
-  block:
-    - name: Install
-      ansible.builtin.import_tasks: "{{ shared_tasks }}/install_mise_tool.yml"
-      tags: [install]
+      node: "24"
+      pnpm: "latest"
+```
 
-    - name: Configure
-      ansible.builtin.import_tasks: "{{ shared_tasks }}/configure_mise_tool.yml"
-      tags: [link]
+## 公式インストーラの実行
+
+mise 本体と Rust は `install_script.yml` を使う。`_installer_creates` が存在するときは処理を省略する。
+インストーラは実行ごとの一時ディレクトリに取得し、終了時に片付ける。引数が不要なら `_installer_args` を省略する。
+
+```yaml
+- name: rust | install
+  ansible.builtin.import_tasks: "{{ shared_tasks }}/install_script.yml"
+  tags: [install]
+  vars:
+    _installer_url: https://sh.rustup.rs
+    _installer_creates: "{{ home }}/.cargo/bin/cargo"
+    _installer_args: ["-y"]
 ```
 
 ## 設定ファイルの配置

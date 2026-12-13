@@ -1,0 +1,43 @@
+---
+- name: Install mise tools
+  tags: [install]
+  block:
+    - name: Check installed mise tools
+      ansible.builtin.command:
+        argv:
+          - "{{ home }}/.local/bin/mise"
+          - latest
+          - --installed
+          - "{{ tool.key }}@{{ tool.value }}"
+      loop: "{{ _mise_tools | dict2items }}"
+      loop_control:
+        loop_var: tool
+      register: _mise_installed
+      changed_when: false
+
+    - name: Install mise tools
+      ansible.builtin.command:
+        argv:
+          - "{{ home }}/.local/bin/mise"
+          - install
+          - "{{ item.tool.key }}@{{ item.tool.value }}"
+      loop: "{{ _mise_installed.results }}"
+      when: item.stdout | trim == ''
+
+- name: Configure mise tools
+  tags: [link]
+  block:
+    - name: Create mise config directory
+      ansible.builtin.file:
+        path: "{{ home }}/.config/mise/conf.d"
+        state: directory
+
+    - name: Configure mise tools
+      ansible.builtin.copy:
+        dest: "{{ home }}/.config/mise/conf.d/{{ _mise_config_name }}.toml"
+        content: |
+          [tools]
+          {% for tool, version in _mise_tools.items() %}
+          {{ tool }} = "{{ version }}"
+          {% endfor %}
+        mode: "0644"

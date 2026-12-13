@@ -1,3 +1,0 @@
----
-home: "{{ ansible_facts['env']['HOME'] }}"
-dotfiles: "{{ home }}/dotfiles"

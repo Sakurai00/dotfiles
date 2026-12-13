@@ -5,15 +5,15 @@
     home: "{{ lookup('ansible.builtin.env', 'HOME') }}"
     shared_tasks: "{{ playbook_dir }}/roles/shared/tasks"
     profiles:
-      shell: [git, zsh, tmux, vim, fzf, eza, bat, zoxide]
-      dev: [git, zsh, tmux, vim, fzf, eza, bat, zoxide, gh, ghq, ripgrep, fd, delta, dust, just]
+      shell: [git, zsh, tmux, vim, fzf, eza, bat]
+      dev: [gh, ghq, ripgrep, fd, delta, just]
       k8s: [kubectl, helm, argocd]
-      diagnostics: [dig, mtr, lsof, btop, iperf3]
+      diagnostics: [dig, mtr, lsof, btop, iperf3, dust]
       ai: [codex]
     default_profile: "{{ '' if role is defined else 'shell' }}"
-    profile_names: "{{ (profile | default(default_profile)).split(',') | reject('equalto', '') | list }}"
+    profile_names: "{{ (profile | default(default_profile)).split(',') | map('trim') | reject('equalto', '') | list }}"
     profile_roles: "{{ profile_names | map('extract', profiles) | flatten }}"
-    extra_roles: "{{ (role | default('')).split(',') | reject('equalto', '') | list }}"
+    extra_roles: "{{ (role | default('')).split(',') | map('trim') | reject('equalto', '') | list }}"
     selected_roles: "{{ (profile_roles + extra_roles) | unique | list }}"
   tasks:
     - name: Profile を確認する
@@ -21,6 +21,12 @@
         that: item in profiles
         fail_msg: "Unknown profile: {{ item }}"
       loop: "{{ profile_names }}"
+      tags: [always]
+
+    - name: 適用対象を確認する
+      ansible.builtin.assert:
+        that: selected_roles | length > 0
+        fail_msg: "適用対象の Role を指定してください。"
       tags: [always]
 
     - name: 選択した Role を実行する
