@@ -44,6 +44,10 @@
 [tag]
 	sort = version:refname
 [alias]
+	d = diff
+	ds = diff --cached
+	wt = worktree list
+	lg = log --oneline --graph --decorate --all
 	# short hands
 	st = status -sb
 	co = checkout

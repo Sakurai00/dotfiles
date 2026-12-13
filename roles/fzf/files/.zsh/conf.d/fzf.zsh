@@ -34,46 +34,36 @@ export FZF_DEFAULT_OPTS="
 # Ctrl + R
 # ------------
 export FZF_CTRL_R_OPTS="
-    --preview 'echo {}'
-    --preview-window up:3:hidden:wrap
+    --preview 'printf \"%s\\n\" {}'
+    --preview-window up:5:hidden:wrap
 "
-
 
 # Ctrl + T
 # ------------
 export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
-
-if type bat > /dev/null 2>&1; then
-    export FZF_CTRL_T_OPTS="
-        --preview 'bat --style=numbers --color=always {}'
-        --preview-window=right,70%,wrap
-"
-elif type batcat > /dev/null 2>&1; then
-    export FZF_CTRL_T_OPTS="
-        --preview 'batcat --style=numbers --color=always {}'
-        --preview-window=right,70%,wrap
-"
+if (( $+commands[bat] )); then
+  _file_preview='bat --style=numbers --color=always --line-range=:500 -- {}'
+elif (( $+commands[batcat] )); then
+  _file_preview='batcat --style=numbers --color=always --line-range=:500 -- {}'
 else
-    export FZF_CTRL_T_OPTS="
-        --preview 'cat -n {}'
-        --preview-window=right,70%,wrap
-"
+  _file_preview='head -n 500 -- {} | cat -n'
 fi
-
+export FZF_CTRL_T_OPTS="--preview '$_file_preview' --preview-window=right,60%,wrap"
 
 # Alt + C
 # ------------
-if type eza > /dev/null 2>&1; then
-    export FZF_ALT_C_OPTS="
-        --preview 'eza --tree --color=always {} | head -200'
-"
+if (( $+commands[eza] )); then
+  _dir_preview='eza --tree --level=2 --all --ignore-glob=.git --color=always -- {}'
+elif (( $+commands[tree] )); then
+  _dir_preview='tree -C -a -L 2 -I .git -- {}'
 else
-    export FZF_ALT_C_OPTS="
-        --preview 'tree -C {} | head -200'
-"
+  _dir_preview='ls -A -- {} | grep -vxF .git'
 fi
+export FZF_ALT_C_OPTS="--preview '$_dir_preview | head -200' --preview-window=right,60%,wrap"
+unset _file_preview _dir_preview
 
-
+# tmux
+# ------------
 export FZF_TMUX=1
 export FZF_TMUX_OPTS="-p 80%"
 

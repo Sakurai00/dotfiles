@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- Git, curl and Ansible
+- Git, curl and Ansible (including ansible-galaxy)
 
 ## Install
 
@@ -15,28 +15,40 @@ cd ~/dotfiles
 ansible-playbook playbook.yml -e profile=shell
 ```
 
+Profiles are independent. With no arguments, the playbook selects `shell`.
+Specify `role` alone to run individual roles and their dependencies.
+
+```bash
+ansible-playbook playbook.yml -e profile=shell,dev -e role=node,uv
+ansible-playbook playbook.yml -e role=kubectl --tags kubectl_aliases
+```
+
 ## Components
 
-- Shell
+- Shell (`shell`)
+  - Git
   - zsh: zinit, Powerlevel10k
-  - fzf, eza, bat, zoxide
+  - fzf, eza, bat
   - tmux: TPM
-  - Vim, Neovim
-- Development tools
-  - Git, GitHub CLI, ghq
-  - ripgrep, fd, delta, dust
+  - Vim
+- Development tools (`dev`)
+  - GitHub CLI, ghq
+  - ripgrep, fd, delta
   - just: mise
-- Languages
+- Individual roles
+  - Neovim, zoxide, curl, wget
   - C/C++: OS package manager
-  - Python tooling: uv
+  - Python tooling: uv (mise)
   - Rust: rustup, Cargo
   - Go: mise
   - Node.js, pnpm: mise
-- Kubernetes
+- Kubernetes (`k8s`)
   - kubectl, Helm, Argo CD CLI
-- Diagnostics
-  - dig, mtr, lsof, btop, iperf3
-- AI
+- Diagnostics (`diagnostics`)
+  - dig, mtr, lsof, btop, iperf3, dust
+- AI (`ai`)
   - Codex CLI
-- Containers
-  - Docker shell settings
+
+## Checks
+
+Run `bash tests/check.sh` from the repository root.

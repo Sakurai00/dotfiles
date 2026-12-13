@@ -8,10 +8,11 @@
       homebrew: [git]
   tags: [install]
 
-- name: git | create alias directory
+- name: git | create shell directories
   ansible.builtin.file:
-    path: "{{ home }}/.zsh/conf.d/aliases"
+    path: "{{ home }}/.zsh/conf.d/{{ item }}"
     state: directory
+  loop: [aliases, functions]
   tags: [link]
 
 - name: git | link
@@ -27,4 +28,6 @@
       dest: .gitignore
     - src: .zsh/conf.d/aliases/git.zsh
       dest: .zsh/conf.d/aliases/git.zsh
+    - src: .zsh/conf.d/functions/git.zsh
+      dest: .zsh/conf.d/functions/git.zsh
   tags: [link]

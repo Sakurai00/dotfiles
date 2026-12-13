@@ -1,0 +1,10 @@
+# Show config defaults only. Do not evaluate arbitrary fs options while browsing.
+ssh -G -- "$1" </dev/null 2>/dev/null |
+  awk '
+    BEGIN { print "SSH config" }
+    $1 ~ /^(host|hostname|user|port|proxyjump)$/ {
+      printf "\033[36m%-12s\033[0m %s\n", $1, $2
+      found = 1
+    }
+    END { if (!found) print "Cannot read SSH config" }
+  '
