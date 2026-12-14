@@ -1,4 +1,4 @@
-typeset -U path fpath cdpath
+typeset -U PATH path fpath cdpath
 
 path=(
     $HOME/bin(N-/)

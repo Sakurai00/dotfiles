@@ -65,3 +65,9 @@ mise 本体と Rust は `install_script.yml` を使う。`_installer_creates` �
   ansible.builtin.import_tasks: "{{ shared_tasks }}/apply_filetree.yml"
   tags: [link]
 ```
+
+## zsh の読み込み順
+
+各 Role の `files/.zsh/env.d/*.zsh` は非対話 SSH を含む全 zsh で、`files/.zsh/conf.d/*.zsh` は対話時に読み込む。順序に依存する設定にはディレクトリごとに連番を付ける。env.d では共通 PATH、非対話用の mise shims、Cargo の順に設定する。対話時は conf.d で mise を有効化する。
+
+旧構成から更新するときは、導入済みの zsh・mise・rust Role の link をまとめて再適用する。改名前のリンクは自動削除されない。リンク先がなくなった設定は読み飛ばす。

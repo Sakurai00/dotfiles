@@ -8,10 +8,16 @@ while IFS= read -r file; do
   zsh -fn "$file"
 done < <(find roles -type f \( -name '*.zsh' -o -name .zshrc -o -name .zshenv -o -name p10k.conf \))
 # Interactive zsh can report errors even when the final pipeline succeeds.
-if ! output=$(zsh -fic 'source tests/shell.zsh' 2>&1) || [[ -n $output ]]; then
-  printf '%s\n' "$output" >&2
-  exit 1
-fi
+check_zsh() {
+  local output
+  if ! output=$(zsh "$@" 2>&1) || [[ -n $output ]]; then
+    printf '%s\n' "$output" >&2
+    exit 1
+  fi
+}
+check_zsh -f tests/env.zsh
+check_zsh -fic 'source tests/env.zsh'
+check_zsh -fic 'source tests/shell.zsh'
 
 export ANSIBLE_BECOME_ASK_PASS=false
 ansible-playbook playbook.yml --syntax-check
