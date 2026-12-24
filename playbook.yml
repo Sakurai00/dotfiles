@@ -6,7 +6,7 @@
     shared_tasks: "{{ playbook_dir }}/roles/shared/tasks"
     profiles:
       shell: [git, zsh, tmux, vim, fzf, eza, bat]
-      dev: [gh, ghq, ripgrep, fd, delta, just]
+      dev: [gh, ghq, ripgrep, fd, delta, uv, fnox]
       k8s: [kubectl, helm, argocd]
       diagnostics: [dig, mtr, lsof, btop, iperf3, dust]
       ai: [codex]
