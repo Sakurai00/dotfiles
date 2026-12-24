@@ -34,6 +34,7 @@ cases = [
     ({'profile': 'dev'}, 'gh ghq ripgrep fd delta uv fnox'),
     ({'profile': 'diagnostics'}, 'dig mtr lsof btop iperf3 dust'),
     ({'role': 'node, uv'}, 'node uv'),
+    ({'role': 'just, 1password-cli'}, 'just 1password-cli'),
     ({'profile': 'dev', 'role': 'uv, fnox'}, 'gh ghq ripgrep fd delta uv fnox'),
     ({'profile': 'ai, k8s', 'role': 'helm, node'}, 'codex kubectl helm argocd node'),
 ]

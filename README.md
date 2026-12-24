@@ -38,7 +38,7 @@ ansible-playbook playbook.yml -e role=kubectl --tags kubectl_aliases
 - Individual roles
   - Neovim, zoxide, curl, wget
   - C/C++: OS package manager
-  - just (legacy projects)
+  - just (legacy projects), 1password-cli (optional)
   - Rust: rustup, Cargo
   - Go: mise
   - Node.js, pnpm: mise
@@ -83,6 +83,35 @@ UV_PROJECT_ENVIRONMENT = "{% if os() == 'windows' %}{{ env.LOCALAPPDATA }}{% els
 なること、ホームで元の状態に戻ること、再入場で再設定されることを確認する。
 設定が反映されない場合は uv を実行する前に `mise config ls` と
 `mise trust --show`、シェルの mise 連携を確認する。
+
+### 1Password CLI と fnox
+
+`ansible-playbook playbook.yml -e role=1password-cli` は任意。既存の op と
+導入元を確認してから実行する。Mac は Homebrew Cask、Rocky Linux x86_64
+は管理者権限で [公式の署名鍵と RPM リポジトリ](https://developer.1password.com/docs/cli/get-started/)
+を登録し、対象パッケージを 1password-cli に限定する。既存の同名リポジトリが
+ある場合は先に定義を照合する。dev 単独では op を導入しない。
+
+登録・認証は本人が行う。Mac では [デスクトップ連携](https://developer.1password.com/docs/cli/app-integration/) を使う。
+
+1. 1Password の「設定」→「開発者」で CLI 連携を有効にする。
+2. macOS 27 でアカウントが見つからない場合は「システム設定」→「プライバシーとセキュリティ」→「ファイルとフォルダ」で、利用中のターミナルアプリに 1Password の共有データへのアクセスを許可する。変更後はアプリを ⌘Q で終了し、再起動する。
+3. 未認証なら `op signin` でアプリの認証を承認し、`op whoami >/dev/null` の成功を確認する。Secret Key の入力を求められたら中断し、連携設定を確認する。
+4. 1Password プロバイダーを `op` と定義したプロジェクトで `fnox --no-daemon provider test op` を実行する。この確認は認証までで、個別項目の取得権限は検証しない。
+
+ヘッドレス環境では必要時だけ
+信頼できる対話シェルで `eval "$(op signin)"` を使い、終了時は `op signout`
+してシェルを閉じる。初回登録は [手動認証手順](https://developer.1password.com/docs/cli/sign-in-manually/)
+を参照。シェル初期化で認証せず、セッションをファイルに保存しない。
+SSH Agent 転送は SSH 署名用であり、op の認証は別途必要。
+
+- fnox.toml には参照だけを定義する。ヘルプ・入力検証・オフライン処理では取得しない。
+- 環境変数を要求するコマンドには `fnox exec --if-missing error -- <command>`
+  で必要な参照だけを渡す。子孫プロセスへの継承に注意する。
+- 選択後の個別取得はアプリから `fnox get` を呼び、標準出力をメモリ内で捕捉する。
+  非ゼロ終了や空値なら停止する。秘密値・生のエラーをログや引数に出さない。
+- 非対話では `--non-interactive --if-missing error` を指定し、呼び出し側で
+  タイムアウトを設ける。取得できなければ後続処理を実行しない。
 
 ## Checks
 

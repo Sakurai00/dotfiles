@@ -1,0 +1,45 @@
+---
+- name: 1Password CLI | install
+  tags: [install]
+  block:
+    - name: Check supported platform
+      ansible.builtin.assert:
+        that: >-
+          ansible_facts['system'] == 'Darwin' or
+          (ansible_facts['distribution'] == 'Rocky' and
+           ansible_facts['architecture'] == 'x86_64')
+        fail_msg: This role supports macOS and Rocky Linux x86_64.
+
+    - name: Install 1Password CLI on macOS
+      community.general.homebrew_cask:
+        name: 1password-cli
+        state: present
+      when: ansible_facts['system'] == 'Darwin'
+
+    - name: Install 1Password CLI on Rocky Linux
+      when: ansible_facts['distribution'] == 'Rocky'
+      become: true
+      vars:
+        _op_key: https://downloads.1password.com/linux/keys/1password.asc
+      block:
+        - name: Import 1Password signing key
+          ansible.builtin.rpm_key:
+            key: "{{ _op_key }}"
+            fingerprint: 3FEF9748469ADBE15DA7CA80AC2D62742012EA22
+            state: present
+
+        - name: Configure 1Password repository for the CLI only
+          ansible.builtin.yum_repository:
+            name: 1password
+            description: 1Password Stable Channel
+            baseurl: https://downloads.1password.com/linux/rpm/stable/$basearch
+            includepkgs: 1password-cli
+            gpgkey: "{{ _op_key }}"
+            gpgcheck: true
+            repo_gpgcheck: true
+            enabled: true
+
+        - name: Install 1Password CLI package
+          ansible.builtin.dnf:
+            name: 1password-cli
+            state: present
