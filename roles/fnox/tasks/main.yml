@@ -1,0 +1,7 @@
+---
+- name: fnox
+  ansible.builtin.import_tasks: "{{ shared_tasks }}/mise_tool.yml"
+  vars:
+    _mise_config_name: fnox
+    _mise_tools:
+      fnox: "latest"

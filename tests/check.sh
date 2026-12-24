@@ -31,9 +31,11 @@ import yaml
 variables = yaml.safe_load(Path('playbook.yml').read_text())[0]['vars']
 cases = [
     ({}, 'git zsh tmux vim fzf eza bat'),
-    ({'profile': 'dev'}, 'gh ghq ripgrep fd delta just'),
+    ({'profile': 'dev'}, 'gh ghq ripgrep fd delta uv fnox'),
     ({'profile': 'diagnostics'}, 'dig mtr lsof btop iperf3 dust'),
     ({'role': 'node, uv'}, 'node uv'),
+    ({'role': 'just, 1password-cli'}, 'just 1password-cli'),
+    ({'profile': 'dev', 'role': 'uv, fnox'}, 'gh ghq ripgrep fd delta uv fnox'),
     ({'profile': 'ai, k8s', 'role': 'helm, node'}, 'codex kubectl helm argocd node'),
 ]
 tasks = [dict(name='Check profile selection', vars=params,
